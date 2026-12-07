@@ -1,0 +1,55 @@
+{
+  "name": "cerebro-mcp",
+  "version": "0.3.0",
+  "description": "MCP server that connects your Obsidian vaults to Claude, Codex and other AI assistants: search, read, link-aware context and safe writes",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "obsidian",
+    "claude",
+    "second-brain",
+    "notes"
+  ],
+  "license": "MIT",
+  "author": "Ricardo Araoz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RicardoAraoz/cerebro.git"
+  },
+  "homepage": "https://github.com/RicardoAraoz/cerebro#readme",
+  "bugs": {
+    "url": "https://github.com/RicardoAraoz/cerebro/issues"
+  },
+  "type": "module",
+  "main": "dist/cerebro.mjs",
+  "bin": {
+    "cerebro": "dist/cerebro.mjs"
+  },
+  "files": [
+    "dist/cerebro.mjs",
+    "README.md",
+    "README.es.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.cliente.json",
+    "build": "node scripts/build.mjs",
+    "test": "node test/prueba.mjs && node test/app.mjs",
+    "evals": "node evals/correr.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "dompurify": "^3.4.17",
+    "marked": "^18.1.1",
+    "minisearch": "^7.2.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7",
+    "@types/node": "^26.6.5",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

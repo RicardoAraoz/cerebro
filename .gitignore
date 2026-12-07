@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.claude/
+# Copias viejas y material del portafolio que no son parte del proyecto
+/cerebro/
+*.zip
+/reports/
+/research_notes/
+/dist/cerebro-0.*.mjs

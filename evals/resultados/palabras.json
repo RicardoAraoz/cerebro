@@ -1,0 +1,364 @@
+{
+  "metodo": "palabras",
+  "notas": 40,
+  "limite": 10,
+  "total": {
+    "preguntas": 36,
+    "acierto1": 0.6388888888888888,
+    "acierto5": 0.7222222222222222,
+    "mrr": 0.6722222222222222
+  },
+  "porTipo": {
+    "exacta": {
+      "preguntas": 12,
+      "acierto1": 1,
+      "acierto5": 1,
+      "mrr": 1
+    },
+    "parafrasis": {
+      "preguntas": 10,
+      "acierto1": 0,
+      "acierto5": 0.2,
+      "mrr": 0.06999999999999999
+    },
+    "error_de_dedo": {
+      "preguntas": 7,
+      "acierto1": 1,
+      "acierto5": 1,
+      "mrr": 1
+    },
+    "ingles": {
+      "preguntas": 7,
+      "acierto1": 0.5714285714285714,
+      "acierto5": 0.7142857142857143,
+      "mrr": 0.6428571428571429
+    }
+  },
+  "detalle": [
+    {
+      "tipo": "exacta",
+      "consulta": "ventana de mantenimiento",
+      "esperadas": [
+        "Reuniones/2026-10-16 Sprint review.md"
+      ],
+      "rango": 1,
+      "primero": "Reuniones/2026-10-16 Sprint review.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "anticipo del sitio de la panadería",
+      "esperadas": [
+        "Reuniones/2026-11-05 Junta con Don Toño.md"
+      ],
+      "rango": 1,
+      "primero": "Reuniones/2026-11-05 Junta con Don Toño.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "vacuna antirrábica",
+      "esperadas": [
+        "Casa/Luna.md"
+      ],
+      "rango": 1,
+      "primero": "Casa/Luna.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "sentadilla",
+      "esperadas": [
+        "Salud/Rutina de gimnasio.md"
+      ],
+      "rango": 1,
+      "primero": "Salud/Rutina de gimnasio.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "CETES",
+      "esperadas": [
+        "Finanzas/Fondo de emergencia.md"
+      ],
+      "rango": 1,
+      "primero": "Finanzas/Fondo de emergencia.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "Monte Albán",
+      "esperadas": [
+        "Viajes/Oaxaca 2026.md"
+      ],
+      "rango": 1,
+      "primero": "Viajes/Oaxaca 2026.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "sensor de humedad",
+      "esperadas": [
+        "Ideas/App para regar plantas.md"
+      ],
+      "rango": 1,
+      "primero": "Ideas/App para regar plantas.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "detección de fraude",
+      "esperadas": [
+        "Proyectos/Tesis.md"
+      ],
+      "rango": 1,
+      "primero": "Proyectos/Tesis.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "recordatorios de pago por WhatsApp",
+      "esperadas": [
+        "Proyectos/Bot de cobranza.md"
+      ],
+      "rango": 1,
+      "primero": "Proyectos/Bot de cobranza.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "MySQL a PostgreSQL",
+      "esperadas": [
+        "Proyectos/Migración a PostgreSQL.md"
+      ],
+      "rango": 1,
+      "primero": "Proyectos/Migración a PostgreSQL.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "Preply",
+      "esperadas": [
+        "Aprendizaje/Inglés.md"
+      ],
+      "rango": 1,
+      "primero": "Aprendizaje/Inglés.md"
+    },
+    {
+      "tipo": "exacta",
+      "consulta": "RESICO",
+      "esperadas": [
+        "Finanzas/Impuestos freelance.md"
+      ],
+      "rango": 1,
+      "primero": "Finanzas/Impuestos freelance.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "qué alimentos no puede comer mi colega",
+      "esperadas": [
+        "Personas/Marco.md"
+      ],
+      "rango": null,
+      "primero": "Reuniones/2026-11-12 Asesoría de tesis.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "cómo descansar por las noches",
+      "esperadas": [
+        "Salud/Dormir mejor.md"
+      ],
+      "rango": null,
+      "primero": "Personas/Don Toño.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "cuánto cuesta el alquiler",
+      "esperadas": [
+        "Finanzas/Presupuesto mensual.md"
+      ],
+      "rango": null,
+      "primero": "Proyectos/Bot de facturas.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "contacto que contrata desarrolladores en Texas",
+      "esperadas": [
+        "Personas/Sofía.md"
+      ],
+      "rango": null,
+      "primero": "Ideas/Podcast de tecnología.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "arreglar la tubería del baño",
+      "esperadas": [
+        "Casa/Mantenimiento del depa.md"
+      ],
+      "rango": 2,
+      "primero": "Proyectos/Rediseño del sitio de la panadería.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "plataforma para vender jarrones de un familiar",
+      "esperadas": [
+        "Proyectos/Tienda de cerámica.md"
+      ],
+      "rango": 5,
+      "primero": "Ideas/App para regar plantas.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "dinero apartado para imprevistos",
+      "esperadas": [
+        "Finanzas/Fondo de emergencia.md"
+      ],
+      "rango": null,
+      "primero": "Ideas/App para regar plantas.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "contenedores y orquestación",
+      "esperadas": [
+        "Aprendizaje/Kubernetes.md"
+      ],
+      "rango": null,
+      "primero": null
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "servicios digitales que pago periódicamente",
+      "esperadas": [
+        "Finanzas/Suscripciones.md"
+      ],
+      "rango": null,
+      "primero": "Proyectos/Bot de cobranza.md"
+    },
+    {
+      "tipo": "parafrasis",
+      "consulta": "platillo de tortilla frita para el almuerzo",
+      "esperadas": [
+        "Recetas/Chilaquiles verdes.md"
+      ],
+      "rango": null,
+      "primero": "Casa/Mantenimiento del depa.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "kubernetis",
+      "esperadas": [
+        "Aprendizaje/Kubernetes.md"
+      ],
+      "rango": 1,
+      "primero": "Aprendizaje/Kubernetes.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "chilakiles",
+      "esperadas": [
+        "Recetas/Chilaquiles verdes.md"
+      ],
+      "rango": 1,
+      "primero": "Recetas/Chilaquiles verdes.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "dentizta",
+      "esperadas": [
+        "Salud/Dentista.md"
+      ],
+      "rango": 1,
+      "primero": "Salud/Dentista.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "presupuesto mensaul",
+      "esperadas": [
+        "Finanzas/Presupuesto mensual.md"
+      ],
+      "rango": 1,
+      "primero": "Finanzas/Presupuesto mensual.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "mescal oaxaca",
+      "esperadas": [
+        "Viajes/Oaxaca 2026.md"
+      ],
+      "rango": 1,
+      "primero": "Viajes/Oaxaca 2026.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "migrasion postgres",
+      "esperadas": [
+        "Proyectos/Migración a PostgreSQL.md"
+      ],
+      "rango": 1,
+      "primero": "Proyectos/Migración a PostgreSQL.md"
+    },
+    {
+      "tipo": "error_de_dedo",
+      "consulta": "rutina de gimansio",
+      "esperadas": [
+        "Salud/Rutina de gimnasio.md"
+      ],
+      "rango": 1,
+      "primero": "Salud/Rutina de gimnasio.md"
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "emergency fund",
+      "esperadas": [
+        "Finanzas/Fondo de emergencia.md"
+      ],
+      "rango": 1,
+      "primero": "Finanzas/Fondo de emergencia.md"
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "dentist appointment",
+      "esperadas": [
+        "Salud/Dentista.md"
+      ],
+      "rango": 1,
+      "primero": "Salud/Dentista.md"
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "banana bread recipe",
+      "esperadas": [
+        "Recetas/Pan de plátano.md"
+      ],
+      "rango": null,
+      "primero": null
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "thesis advisor",
+      "esperadas": [
+        "Personas/Dr. Ramírez.md",
+        "Reuniones/2026-11-12 Asesoría de tesis.md"
+      ],
+      "rango": 2,
+      "primero": "Proyectos/Tesis.md"
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "packing list",
+      "esperadas": [
+        "Viajes/Lista de equipaje.md"
+      ],
+      "rango": 1,
+      "primero": "Viajes/Lista de equipaje.md"
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "gym routine",
+      "esperadas": [
+        "Salud/Rutina de gimnasio.md"
+      ],
+      "rango": null,
+      "primero": null
+    },
+    {
+      "tipo": "ingles",
+      "consulta": "Python conference trip",
+      "esperadas": [
+        "Viajes/CDMX conferencia.md"
+      ],
+      "rango": 1,
+      "primero": "Viajes/CDMX conferencia.md"
+    }
+  ]
+}

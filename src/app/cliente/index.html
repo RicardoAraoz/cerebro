@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cerebro">
+<title>Cerebro</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="lateral" id="lateral" aria-label="Navegación">
+    <div class="marca">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cerebro"/></svg>
+      <div class="marca-texto">
+        <span class="marca-nombre">CEREBRO</span>
+        <span class="marca-lema">Tu mente, potenciada.</span>
+      </div>
+      <button class="icono plegar" id="plegar" type="button" aria-label="Contraer menú" title="Contraer menú">
+        <svg viewBox="0 0 24 24"><use href="#i-plegar"/></svg>
+      </button>
+    </div>
+    <nav class="menu">
+      <a href="#inicio" data-vista="inicio"><svg viewBox="0 0 24 24"><use href="#i-casa"/></svg><span>Inicio</span></a>
+      <a href="#busqueda" data-vista="busqueda"><svg viewBox="0 0 24 24"><use href="#i-buscar"/></svg><span>Búsqueda</span><kbd class="atajo">⌘K</kbd></a>
+      <a href="#hoy" data-vista="hoy"><svg viewBox="0 0 24 24"><use href="#i-hoy"/></svg><span>Hoy</span><b class="cuenta" id="cuenta-hoy"></b></a>
+      <a href="#agenda" data-vista="agenda"><svg viewBox="0 0 24 24"><use href="#i-agenda"/></svg><span>Agenda</span><b class="cuenta" id="cuenta-agenda"></b></a>
+      <a href="#proyectos" data-vista="proyectos"><svg viewBox="0 0 24 24"><use href="#i-carpeta"/></svg><span>Proyectos</span><b class="cuenta" id="cuenta-proyectos"></b></a>
+      <a href="#tareas" data-vista="tareas"><svg viewBox="0 0 24 24"><use href="#i-tarea"/></svg><span>Tareas</span><b class="cuenta" id="cuenta-tareas"></b></a>
+    </nav>
+    <div class="lateral-pie">
+      <div class="vaults" id="vaults"></div>
+      <label class="interruptor">
+        <input type="checkbox" id="voz">
+        <span class="pista" aria-hidden="true"></span>
+        <span>Leer respuestas en voz alta</span>
+      </label>
+      <p class="modelo" id="modelo"></p>
+    </div>
+  </aside>
+  <div class="velo" id="velo" hidden></div>
+
+  <div class="principal">
+    <header class="superior">
+      <button class="icono menu-movil" id="abrir-menu" type="button" aria-label="Abrir menú">
+        <svg viewBox="0 0 24 24"><use href="#i-menu"/></svg>
+      </button>
+      <label class="busqueda-superior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-buscar"/></svg>
+        <input id="buscar-arriba" type="search" placeholder="Buscar en tus notas..." autocomplete="off" aria-label="Buscar en tus notas">
+        <kbd>⌘K</kbd>
+      </label>
+    </header>
+
+    <main class="contenido" id="contenido">
+      <!-- Inicio -->
+      <section class="vista" data-vista="inicio">
+        <div class="portada">
+          <div class="cerebro" id="cerebro-caja">
+            <canvas id="cerebro" aria-label="Mapa de tus notas en forma de cerebro. Cada punto brillante es una nota."></canvas>
+            <p class="cerebro-pie" id="cerebro-pie"></p>
+          </div>
+          <div class="asistente">
+            <h1 class="saludo"><span id="saludo">Hola.</span><span class="saludo-2">¿En qué puedo ayudarte hoy?</span></h1>
+            <form class="entrada" id="entrada-form">
+              <button class="voz-boton" id="microfono" type="button" aria-label="Dictar" title="Dictar">
+                <svg viewBox="0 0 24 24"><use href="#i-onda"/></svg>
+              </button>
+              <label class="sr" for="entrada">Pregunta</label>
+              <textarea id="entrada" rows="1" placeholder="Pregunta, escribe o usa la voz..."></textarea>
+              <input type="date" id="fecha-tarea" class="fecha-tarea" aria-label="Fecha de la tarea" hidden>
+              <button class="enviar" id="enviar" type="submit" aria-label="Enviar" title="Enviar" disabled>
+                <svg viewBox="0 0 24 24"><use href="#i-flecha"/></svg>
+              </button>
+            </form>
+            <div class="modo-activo" id="modo-activo" hidden></div>
+            <div class="chips" id="chips">
+              <button type="button" data-accion="resumir"><svg viewBox="0 0 24 24"><use href="#i-nota"/></svg>Resumir nota</button>
+              <button type="button" data-accion="tarea"><svg viewBox="0 0 24 24"><use href="#i-mas-tarea"/></svg>Crear tarea</button>
+              <button type="button" data-accion="web"><svg viewBox="0 0 24 24"><use href="#i-web"/></svg>Buscar en la web</button>
+              <button type="button" data-accion="viaje"><svg viewBox="0 0 24 24"><use href="#i-viaje"/></svg>Planear viaje</button>
+              <button type="button" data-accion="idea"><svg viewBox="0 0 24 24"><use href="#i-bandeja"/></svg>Anotar en Bandeja</button>
+            </div>
+            <p class="estado" id="estado" role="status"></p>
+          </div>
+        </div>
+
+        <section class="conversacion" id="conversacion" aria-live="polite" hidden></section>
+
+        <div class="tablero">
+          <section class="tarjeta">
+            <header><h2>Para hoy</h2><a href="#hoy">Ver todo</a></header>
+            <ul class="lista-tareas" id="inicio-hoy"></ul>
+          </section>
+          <section class="tarjeta">
+            <header><h2>Proyectos principales</h2><a href="#proyectos">Ver todos</a></header>
+            <ul class="lista-proyectos" id="inicio-proyectos"></ul>
+          </section>
+          <section class="tarjeta">
+            <header><h2>Recientes</h2><a href="#busqueda">Buscar</a></header>
+            <ul class="lista-notas" id="inicio-recientes"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- Búsqueda -->
+      <section class="vista" data-vista="busqueda" hidden>
+        <h1 class="titulo-vista">Búsqueda</h1>
+        <label class="busqueda-grande">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-buscar"/></svg>
+          <input id="buscar" type="search" placeholder="Palabra, folio, persona o proyecto" autocomplete="off" aria-label="Buscar">
+        </label>
+        <div class="filtros" id="filtros-busqueda"></div>
+        <p class="subtitulo" id="buscar-subtitulo"></p>
+        <ul class="lista-notas grande" id="buscar-lista"></ul>
+      </section>
+
+      <!-- Hoy -->
+      <section class="vista" data-vista="hoy" hidden>
+        <h1 class="titulo-vista">Hoy <span class="fecha-larga" id="hoy-fecha"></span></h1>
+        <div id="hoy-contenido"></div>
+      </section>
+
+      <!-- Agenda -->
+      <section class="vista" data-vista="agenda" hidden>
+        <h1 class="titulo-vista">Agenda</h1>
+        <div id="agenda-contenido"></div>
+      </section>
+
+      <!-- Proyectos -->
+      <section class="vista" data-vista="proyectos" hidden>
+        <h1 class="titulo-vista">Proyectos</h1>
+        <div class="filtros" id="filtros-proyectos"></div>
+        <div class="rejilla-proyectos" id="proyectos-lista"></div>
+      </section>
+
+      <!-- Tareas -->
+      <section class="vista" data-vista="tareas" hidden>
+        <h1 class="titulo-vista">Tareas</h1>
+        <div class="filtros" id="filtros-tareas"></div>
+        <div id="tareas-contenido"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<aside class="panel" id="panel-nota" role="dialog" aria-modal="true" aria-labelledby="nota-cabeza">
+  <div class="panel-cabeza">
+    <button class="icono" type="button" data-cerrar aria-label="Volver"><svg viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
+    <h2 id="nota-cabeza"></h2>
+  </div>
+  <div class="panel-cuerpo" id="nota-cuerpo"></div>
+</aside>
+
+<div class="selector" id="selector" role="dialog" aria-modal="true" aria-labelledby="selector-titulo" hidden>
+  <div class="selector-caja">
+    <h2 id="selector-titulo">Elige la nota a resumir</h2>
+    <label class="busqueda-grande">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-buscar"/></svg>
+      <input id="selector-buscar" type="search" placeholder="Busca la nota" autocomplete="off" aria-label="Busca la nota">
+    </label>
+    <ul class="lista-notas" id="selector-lista"></ul>
+    <button class="boton-texto" type="button" data-cerrar-selector>Cancelar</button>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fa6ff"/><stop offset="1" stop-color="#a98bff"/></linearGradient>
+  </defs>
+  <symbol id="i-cerebro" viewBox="0 0 48 48"><g fill="none" stroke="url(#g-logo)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7c-3-2.5-8-1.6-9.6 2.2C9.6 9 6.6 12.4 7.6 16.3 4.4 18 3.6 22.6 6 25.4c-2 3.2-.6 7.6 3 8.7.2 4.3 4.6 7 8.4 5.6 1.8 3 6 3.5 5.6.3V7z"/><path d="M25 7c3-2.5 8-1.6 9.6 2.2 3.8-.2 6.8 3.2 5.8 7.1 3.2 1.7 4 6.3 1.6 9.1 2 3.2.6 7.6-3 8.7-.2 4.3-4.6 7-8.4 5.6-1.8 3-6 3.5-5.6.3V7z"/><path d="M14 15.5c2.6 0 4.4 1.6 4.4 4M10 24.5c2.4-1 5 .3 5.6 2.6M17.5 32c.4-2.6 2.6-3.8 5.5-3.2M34 15.5c-2.6 0-4.4 1.6-4.4 4M38 24.5c-2.4-1-5 .3-5.6 2.6M30.5 32c-.4-2.6-2.6-3.8-5.5-3.2"/></g></symbol>
+  <symbol id="i-plegar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4v16M15 12H4M8 8l-4 4 4 4"/></g></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></g></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></symbol>
+  <symbol id="i-hoy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></g></symbol>
+  <symbol id="i-agenda" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><circle cx="8.5" cy="14" r=".6" fill="currentColor"/><circle cx="12" cy="14" r=".6" fill="currentColor"/><circle cx="15.5" cy="14" r=".6" fill="currentColor"/><circle cx="8.5" cy="17" r=".6" fill="currentColor"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="i-carpeta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></g></symbol>
+  <symbol id="i-tarea" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/></g></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g></symbol>
+  <symbol id="i-onda" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M7.5 8v8M11 5v14M14.5 8v8M18 10v4M21 11.2v1.6"/></g></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="i-mas-tarea" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></g></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></g></symbol>
+  <symbol id="i-viaje" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5 21 8.5M9 13.8 6 6.5l2.2-1 6 5.6M12.6 12.2l3.7 6.9 2.2-1-1.8-8.1"/><path d="M3 20h18"/></g></symbol>
+  <symbol id="i-bandeja" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5 6.5 5h11l2.5 8.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></g></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></symbol>
+</svg>
+
+<script>/*JS*/</script>
+</body>
+</html>
