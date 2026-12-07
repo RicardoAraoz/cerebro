@@ -42,7 +42,7 @@
     "evals": "node evals/correr.mjs"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "dompurify": "^3.4.17",
     "marked": "^18.1.1",
     "minisearch": "^7.2.0",
