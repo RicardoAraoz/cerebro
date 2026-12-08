@@ -97,7 +97,7 @@ Web search and trip planning turn on Claude's web search for that question only.
 
 ## Installation
 
-You need Node.js 20 or newer. Check with `node --version`.
+You need Node.js 22 or newer. Check with `node --version`.
 
 1. Put the `cerebro` folder wherever you like, for example `~/dev/cerebro`.
 2. Check that it reads your vault:

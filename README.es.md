@@ -94,7 +94,7 @@ Cada pregunta usa la API de Claude con el modelo `claude-sonnet-5-5`, que se cob
 
 ## Instalación
 
-Necesitas Node.js 20 o más reciente. Revisa con `node --version`.
+Necesitas Node.js 22 o más reciente. Revisa con `node --version`.
 
 1. Descomprime la carpeta `cerebro` donde quieras tenerla, por ejemplo en `~/dev/cerebro`.
 2. Comprueba que lee bien tu vault:

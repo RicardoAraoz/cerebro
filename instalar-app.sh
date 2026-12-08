@@ -48,7 +48,7 @@ NODE="$(command -v node || true)"
 [ -n "$NODE" ] || fail "No encontré Node.js. Instálalo (por ejemplo con: brew install node) y vuelve a correr este instalador."
 NODE_REAL="$(cd "$(dirname "$NODE")" && cd "$(dirname "$(readlink "$NODE" || echo "$NODE")")" && pwd)/$(basename "$(readlink "$NODE" || echo "$NODE")")"
 MAJOR="$("$NODE" -p 'process.versions.node.split(".")[0]')"
-[ "$MAJOR" -ge 20 ] || fail "Cerebro necesita Node 20 o más reciente; tienes $("$NODE" --version)."
+[ "$MAJOR" -ge 22 ] || fail "Cerebro necesita Node 22 o más reciente; tienes $("$NODE" --version)."
 
 say "Revisando tus vaults"
 ARGS=()

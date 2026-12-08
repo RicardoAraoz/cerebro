@@ -53,7 +53,7 @@ await build({
   entryPoints: [path.join(root, "src/index.ts")],
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node22",
   format: "esm",
   outfile: path.join(root, "dist/cerebro.mjs"),
   banner: { js: '#!/usr/bin/env node\nimport{createRequire as __cr}from"node:module";const require=__cr(import.meta.url);' },
