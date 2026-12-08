@@ -1,5 +1,7 @@
 # Cerebro
 
+[![Pruebas](https://github.com/RicardoAraoz/cerebro/actions/workflows/pruebas.yml/badge.svg)](https://github.com/RicardoAraoz/cerebro/actions/workflows/pruebas.yml) [![npm](https://img.shields.io/npm/v/cerebro-mcp)](https://www.npmjs.com/package/cerebro-mcp)
+
 [English](README.md) · **Español**
 
 Servidor MCP que conecta tus vaults de Obsidian a Claude o Codex. Con él, tu asistente puede buscar en tus notas, leerlas con todo su contexto de enlaces y escribir en ellas, sin que Obsidian tenga que estar abierto.
@@ -60,7 +62,10 @@ Además del servidor MCP, cerebro trae una app web para usar tu segundo cerebro 
 
 ### Instalarla en tu Mac
 
+El instalador de la app no viene en el paquete de npm, así que primero clona el repositorio:
+
 ```bash
+git clone https://github.com/RicardoAraoz/cerebro.git ~/dev/cerebro
 ~/dev/cerebro/instalar-app.sh --nombre Ana \
   --vault "Personal=$HOME/Notas/Personal" \
   --vault "Trabajo=$HOME/Notas/Trabajo"
@@ -96,14 +101,13 @@ Cada pregunta usa la API de Claude con el modelo `claude-sonnet-5-5`, que se cob
 
 Necesitas Node.js 22 o más reciente. Revisa con `node --version`.
 
-1. Descomprime la carpeta `cerebro` donde quieras tenerla, por ejemplo en `~/dev/cerebro`.
-2. Comprueba que lee bien tu vault:
+Cerebro está en npm como [`cerebro-mcp`](https://www.npmjs.com/package/cerebro-mcp). Comprueba que lee bien tu vault:
 
-   ```bash
-   node ~/dev/cerebro/dist/cerebro.mjs --vault "Trabajo=$HOME/ruta/a/tu/vault" --revisar
-   ```
+```bash
+npx -y cerebro-mcp --vault "Trabajo=$HOME/ruta/a/tu/vault" --revisar
+```
 
-   Te muestra cuántas notas, etiquetas y enlaces rotos encontró. No instala nada: `dist/cerebro.mjs` ya trae todo incluido.
+Te muestra cuántas notas, etiquetas y enlaces rotos encontró. `npx` lo descarga la primera vez y después lo reutiliza; es un solo archivo, sin dependencias.
 
 Para varios vaults, repite `--vault` con un nombre distinto para cada uno: `--vault "Trabajo=/ruta/uno" --vault "Personal=/ruta/dos"`.
 
@@ -111,7 +115,7 @@ Para varios vaults, repite `--vault` con un nombre distinto para cada uno: `--va
 
 ```bash
 claude mcp add --transport stdio --scope user cerebro -- \
-  node ~/dev/cerebro/dist/cerebro.mjs --vault "Trabajo=$HOME/ruta/a/tu/vault"
+  npx -y cerebro-mcp --vault "Trabajo=$HOME/ruta/a/tu/vault"
 ```
 
 Verifica con `claude mcp list` (debe decir `✔ Connected`) o con `/mcp` dentro de una sesión.
@@ -122,11 +126,19 @@ Agrega esto a `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.cerebro]
-command = "node"
-args = ["/Users/TU_USUARIO/dev/cerebro/dist/cerebro.mjs", "--vault", "Trabajo=/Users/TU_USUARIO/ruta/a/tu/vault"]
+command = "npx"
+args = ["-y", "cerebro-mcp", "--vault", "Trabajo=/Users/TU_USUARIO/ruta/a/tu/vault"]
 ```
 
 ### Claude Desktop
+
+La app de escritorio no siempre ve el mismo PATH que tu terminal, sobre todo si instalaste Node con Homebrew o nvm, así que ahí `npx` puede fallar. Instala Cerebro de forma global y usa rutas completas:
+
+```bash
+npm install -g cerebro-mcp
+which node                                     # el "command" de abajo
+echo "$(npm root -g)/cerebro-mcp/dist/cerebro.mjs"   # el primer valor de "args"
+```
 
 Abre `~/Library/Application Support/Claude/claude_desktop_config.json` y agrega:
 
@@ -134,14 +146,14 @@ Abre `~/Library/Application Support/Claude/claude_desktop_config.json` y agrega:
 {
   "mcpServers": {
     "cerebro": {
-      "command": "/ruta/completa/a/node",
-      "args": ["/Users/TU_USUARIO/dev/cerebro/dist/cerebro.mjs", "--vault", "Trabajo=/Users/TU_USUARIO/ruta/a/tu/vault"]
+      "command": "/opt/homebrew/bin/node",
+      "args": ["/opt/homebrew/lib/node_modules/cerebro-mcp/dist/cerebro.mjs", "--vault", "Trabajo=/Users/TU_USUARIO/ruta/a/tu/vault"]
     }
   }
 }
 ```
 
-Usa la ruta completa de Node que te da `which node`. La app de escritorio no siempre ve el mismo PATH que tu terminal, sobre todo si instalaste Node con Homebrew o nvm. Reinicia Claude Desktop después de guardar.
+Cambia las dos rutas por lo que imprimieron esos comandos y reinicia Claude Desktop después de guardar. Para actualizarlo más adelante, corre `npm update -g cerebro-mcp`.
 
 ### Vaults sincronizados con iCloud
 
@@ -179,11 +191,11 @@ La búsqueda por palabras es confiable cuando usas las palabras de la nota, aun 
 npm install
 npm run typecheck   # revisa los tipos
 npm run build       # genera dist/cerebro.mjs
-npm test            # 30 pruebas de punta a punta: cliente MCP real y app con una API simulada
+npm test            # 27 pruebas de punta a punta: cliente MCP real y app con una API simulada
 npm run evals       # calidad de la búsqueda sobre el vault ficticio
 ```
 
-Para publicar en npm: `npm run build && npm test && npm publish`. Corre la compilación y las pruebas a mano: `.npmrc` desactiva los scripts automáticos, así que `prepublishOnly` no correría. El paquete solo lleva `dist/cerebro.mjs` ya empaquetado, sin dependencias.
+Para publicar en npm: sube la versión en `package.json` y en `src/index.ts`, y luego `npm run build && npm test && npm publish`. Corre la compilación y las pruebas a mano: `.npmrc` desactiva los scripts automáticos, así que `prepublishOnly` no correría. Publicar te pide confirmar con la verificación en dos pasos. El paquete solo lleva `dist/cerebro.mjs` ya empaquetado, sin dependencias.
 
 El código está en `src/` (la app, en `src/app/`; su interfaz, en `src/app/cliente/`):
 

@@ -1,6 +1,6 @@
 # Cerebro
 
-[![Tests](https://github.com/RicardoAraoz/cerebro/actions/workflows/pruebas.yml/badge.svg)](https://github.com/RicardoAraoz/cerebro/actions/workflows/pruebas.yml)
+[![Tests](https://github.com/RicardoAraoz/cerebro/actions/workflows/pruebas.yml/badge.svg)](https://github.com/RicardoAraoz/cerebro/actions/workflows/pruebas.yml) [![npm](https://img.shields.io/npm/v/cerebro-mcp)](https://www.npmjs.com/package/cerebro-mcp)
 
 **English** · [Español](README.es.md)
 
@@ -63,7 +63,10 @@ Besides the MCP server, Cerebro includes a web app to use your second brain from
 
 ### Install it on your Mac
 
+The app installer is not in the npm package, so clone the repository first:
+
 ```bash
+git clone https://github.com/RicardoAraoz/cerebro.git ~/dev/cerebro
 ~/dev/cerebro/instalar-app.sh --nombre Ana \
   --vault "Personal=$HOME/Notes/Personal" \
   --vault "Work=$HOME/Notes/Work"
@@ -99,14 +102,13 @@ Web search and trip planning turn on Claude's web search for that question only.
 
 You need Node.js 22 or newer. Check with `node --version`.
 
-1. Put the `cerebro` folder wherever you like, for example `~/dev/cerebro`.
-2. Check that it reads your vault:
+Cerebro is on npm as [`cerebro-mcp`](https://www.npmjs.com/package/cerebro-mcp). Check that it reads your vault:
 
-   ```bash
-   node ~/dev/cerebro/dist/cerebro.mjs --vault "Work=$HOME/path/to/your/vault" --revisar
-   ```
+```bash
+npx -y cerebro-mcp --vault "Work=$HOME/path/to/your/vault" --revisar
+```
 
-   It shows how many notes, tags and broken links it found. It installs nothing: `dist/cerebro.mjs` is self-contained.
+It shows how many notes, tags and broken links it found. `npx` downloads it the first time and reuses it afterwards; it is a single file with no dependencies.
 
 For several vaults, repeat `--vault` with a different name for each: `--vault "Work=/path/one" --vault "Personal=/path/two"`.
 
@@ -114,7 +116,7 @@ For several vaults, repeat `--vault` with a different name for each: `--vault "W
 
 ```bash
 claude mcp add --transport stdio --scope user cerebro -- \
-  node ~/dev/cerebro/dist/cerebro.mjs --vault "Work=$HOME/path/to/your/vault"
+  npx -y cerebro-mcp --vault "Work=$HOME/path/to/your/vault"
 ```
 
 Check with `claude mcp list` (it should say `✔ Connected`) or with `/mcp` inside a session.
@@ -125,11 +127,19 @@ Add this to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.cerebro]
-command = "node"
-args = ["/Users/YOUR_USER/dev/cerebro/dist/cerebro.mjs", "--vault", "Work=/Users/YOUR_USER/path/to/your/vault"]
+command = "npx"
+args = ["-y", "cerebro-mcp", "--vault", "Work=/Users/YOUR_USER/path/to/your/vault"]
 ```
 
 ### Claude Desktop
+
+The desktop app doesn't always see the same PATH as your terminal, especially if you installed Node with Homebrew or nvm, so `npx` may not work there. Install Cerebro globally and use full paths instead:
+
+```bash
+npm install -g cerebro-mcp
+which node                                     # the "command" below
+echo "$(npm root -g)/cerebro-mcp/dist/cerebro.mjs"   # the first "args" entry
+```
 
 Open `~/Library/Application Support/Claude/claude_desktop_config.json` and add:
 
@@ -137,14 +147,14 @@ Open `~/Library/Application Support/Claude/claude_desktop_config.json` and add:
 {
   "mcpServers": {
     "cerebro": {
-      "command": "/full/path/to/node",
-      "args": ["/Users/YOUR_USER/dev/cerebro/dist/cerebro.mjs", "--vault", "Work=/Users/YOUR_USER/path/to/your/vault"]
+      "command": "/opt/homebrew/bin/node",
+      "args": ["/opt/homebrew/lib/node_modules/cerebro-mcp/dist/cerebro.mjs", "--vault", "Work=/Users/YOUR_USER/path/to/your/vault"]
     }
   }
 }
 ```
 
-Use the full Node path from `which node`. The desktop app doesn't always see the same PATH as your terminal, especially if you installed Node with Homebrew or nvm. Restart Claude Desktop after saving.
+Replace both paths with what those two commands printed, and restart Claude Desktop after saving. To update later, run `npm update -g cerebro-mcp`.
 
 ### Vaults synced with iCloud
 
@@ -182,11 +192,11 @@ Keyword search is reliable when you use the note's words, even with typos, but i
 npm install
 npm run typecheck   # type-checks the code
 npm run build       # builds dist/cerebro.mjs
-npm test            # 30 end-to-end tests: a real MCP client, and the app against a mocked API
+npm test            # 27 end-to-end tests: a real MCP client, and the app against a mocked API
 npm run evals       # search quality on the fictional vault
 ```
 
-To release to npm: `npm run build && npm test && npm publish`. Run the build and tests by hand: `.npmrc` turns off lifecycle scripts, so `prepublishOnly` would not run. The package holds only the bundled `dist/cerebro.mjs`, with no runtime dependencies.
+To release to npm: raise the version in `package.json` and `src/index.ts`, then `npm run build && npm test && npm publish`. Run the build and tests by hand: `.npmrc` turns off lifecycle scripts, so `prepublishOnly` would not run. Publishing asks you to confirm with two-factor authentication. The package holds only the bundled `dist/cerebro.mjs`, with no runtime dependencies.
 
 The code lives in `src/` (the app in `src/app/`, its interface in `src/app/cliente/`):
 
