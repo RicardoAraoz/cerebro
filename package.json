@@ -42,14 +42,14 @@
     "evals": "node evals/correr.mjs"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.11",
     "dompurify": "^3.4.17",
-    "marked": "^18.1.1",
-    "minisearch": "^7.2.0",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7",
-    "@types/node": "^26.6.5",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2"
+    "marked": "^18.4.0",
+    "minisearch": "^7.2.0",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   }
 }

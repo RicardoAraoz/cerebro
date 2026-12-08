@@ -26,6 +26,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # El dist versionado es lo que se instala: debe salir tal cual del código.
+      - name: El dist versionado coincide con el código
+        run: git diff --exit-code -- dist src/app/recursos.generated.ts
       - run: npm run typecheck
       - run: npm test
       - run: npm audit
