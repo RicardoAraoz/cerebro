@@ -77,7 +77,10 @@ xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/
   echo '<plist version="1.0"><dict>'
   echo "  <key>Label</key><string>$LABEL</string>"
   echo '  <key>ProgramArguments</key><array>'
-  APP=("$NODE_REAL" "$DIR/dist/cerebro.mjs" --app --puerto "$PORT")
+  # La ruta de PATH (p. ej. /opt/homebrew/bin/node) y no la real con número de versión:
+  # así el servicio sigue arrancando cuando Homebrew actualiza Node. macOS aplica los
+  # permisos al binario real en ambos casos.
+  APP=("$NODE" "$DIR/dist/cerebro.mjs" --app --puerto "$PORT")
   if [ -n "$NOMBRE" ]; then APP+=(--nombre "$NOMBRE"); fi
   if [ -n "$SOLO_LECTURA" ]; then APP+=(--solo-lectura); fi
   for a in "${APP[@]}" "${ARGS[@]}"; do
