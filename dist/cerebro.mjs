@@ -48571,7 +48571,7 @@ var startApp = async (brain, options) => {
 };
 
 // src/index.ts
-var VERSION = "0.4.0";
+var VERSION = "0.4.1";
 var HELP = `cerebro ${VERSION} \u2014 servidor MCP para tus vaults de Obsidian
 
 Uso:
