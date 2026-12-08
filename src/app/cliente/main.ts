@@ -1,6 +1,9 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 
+import { montarCerebro, type Cerebro3D, type NotaGrafo } from "./cerebro3d";
+import { activarFoco, activarHolo, contar, descifrar, deslizable, indicadorMenu } from "./efectos";
+
 // ---------- types ----------
 interface Estado {
   version: string;
@@ -161,415 +164,32 @@ const sinTitulo = (md: string, titulo: string) => {
   return m && m[1]!.trim().toLowerCase() === titulo.trim().toLowerCase() ? md.slice(m[0].length) : md;
 };
 
-// ---------- brain canvas ----------
-// Brain silhouette (side view, front to the left) in a 100 × 82 box.
-const SILUETA: [number, number][] = [
-  [14, 52], [8, 44], [6, 34], [9, 24], [16, 15], [26, 9], [38, 5], [50, 4], [62, 5], [73, 9], [82, 15], [89, 23],
-  [93, 32], [94, 41], [91, 49], [85, 54], [80, 57], [81, 62], [77, 67], [70, 69], [62, 68], [58, 64], [56, 67],
-  [55, 74], [52, 80], [48, 80], [47, 72], [46, 64], [40, 62], [32, 62], [24, 60], [18, 57],
-];
-// Folds (sulci) as quadratic curves [x0, y0, cx, cy, x1, y1]: they are what makes the cloud read as a brain.
-const SURCOS: number[][] = [
-  [26, 52, 44, 40, 64, 38], // lateral fissure
-  [52, 6, 46, 22, 44, 40], // central sulcus
-  [58, 7, 54, 22, 52, 36],
-  [12, 30, 22, 16, 38, 12],
-  [10, 42, 22, 30, 38, 24],
-  [16, 50, 26, 42, 40, 34],
-  [64, 12, 74, 14, 82, 22],
-  [60, 24, 74, 24, 88, 32],
-  [62, 34, 78, 36, 90, 44],
-  [30, 58, 46, 50, 66, 46],
-  [36, 61, 52, 58, 70, 54],
-  [60, 62, 74, 58, 86, 53], // cerebellum boundary
-  [62, 65, 72, 62, 81, 60],
-  [64, 67, 72, 66, 79, 64],
-];
-const dentro = (x: number, y: number) => {
-  let c = false;
-  for (let i = 0, j = SILUETA.length - 1; i < SILUETA.length; j = i++) {
-    const [xi, yi] = SILUETA[i]!;
-    const [xj, yj] = SILUETA[j]!;
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-};
-const enCurva = (c: number[], t: number): [number, number] => {
-  const u = 1 - t;
-  return [u * u * c[0]! + 2 * u * t * c[2]! + t * t * c[4]!, u * u * c[1]! + 2 * u * t * c[3]! + t * t * c[5]!];
-};
-// Seeded random so the brain looks the same on every visit.
-let semilla = 7;
-const azar = () => {
-  semilla = (semilla * 16807) % 2147483647;
-  return (semilla - 1) / 2147483646;
-};
-const puntoDentro = (cx = 50, cy = 33, r = 46): [number, number] => {
-  for (let i = 0; i < 400; i++) {
-    const x = cx + (azar() * 2 - 1) * r;
-    const y = cy + (azar() * 2 - 1) * r * 0.8;
-    if (dentro(x, y)) return [x, y];
-  }
-  return [50, 33];
-};
-
-interface Nodo extends Resumen {
-  x: number;
-  y: number;
-  grado: number;
-  brillo: number;
-  fase: number;
-}
-interface Polvo {
-  x: number;
-  y: number;
-  fase: number;
-  r: number;
-}
-
+// ---------- brain ----------
 const cerebro = {
-  canvas: null as unknown as HTMLCanvasElement,
-  nodos: [] as Nodo[],
-  porId: new Map<string, Nodo>(),
-  enlaces: [] as [Nodo, Nodo][],
-  vecinos: new Map<Nodo, Nodo[]>(),
-  polvo: [] as Polvo[],
-  malla: [] as [Polvo, Polvo][],
-  puentes: [] as [Nodo, Polvo][],
-  estrellas: [] as Polvo[],
-  filamentos: [] as { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number; fase: number }[],
-  escala: 1,
-  ox: 0,
-  oy: 0,
-  hover: null as Nodo | null,
-  ultimo: 0,
   quieto: matchMedia("(prefers-reduced-motion: reduce)").matches,
-  sprite: null as HTMLCanvasElement | null,
-};
-
-const crearSprite = () => {
-  const s = document.createElement("canvas");
-  s.width = s.height = 64;
-  const g = s.getContext("2d")!;
-  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.18, "rgba(200,215,255,0.65)");
-  grad.addColorStop(0.45, "rgba(120,140,255,0.18)");
-  grad.addColorStop(1, "rgba(120,140,255,0)");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 64, 64);
-  return s;
+  vista: null as Cerebro3D | null,
 };
 
 const iniciarCerebro = async () => {
-  const datos = await api<{ nodos: Resumen[]; enlaces: [string, string][] }>("/api/grafo");
-  semilla = 7;
-  const vaults = estado.vaults.map((v) => v.nombre);
-  // Each vault gets its own region (first one the front lobes, second the back) but they overlap.
-  const centros: [number, number][] = [[32, 32], [68, 34], [50, 20], [50, 50]];
-  cerebro.nodos = datos.nodos.map((n) => {
-    const c = centros[Math.max(0, vaults.indexOf(n.vault)) % centros.length]!;
-    const [x, y] = puntoDentro(c[0], c[1], 30);
-    return { ...n, x, y, grado: 0, brillo: 0, fase: azar() * Math.PI * 2 };
+  const pie = $("cerebro-pie");
+  cerebro.vista = montarCerebro($("cerebro-caja"), $<HTMLCanvasElement>("cerebro"), {
+    abrir: (n) => void abrirNota(n.ruta, n.vault),
+    quieto: cerebro.quieto,
+    desplazable: document.getElementById("contenido"),
+    libre: () => !$("panel-nota").classList.contains("abierto") && $("selector").hidden === true,
   });
-  cerebro.porId = new Map(cerebro.nodos.map((n) => [n.id, n]));
-  cerebro.enlaces = [];
-  cerebro.vecinos = new Map();
-  for (const [a, b] of datos.enlaces) {
-    const na = cerebro.porId.get(a);
-    const nb = cerebro.porId.get(b);
-    if (!na || !nb || na === nb) continue;
-    cerebro.enlaces.push([na, nb]);
-    na.grado++;
-    nb.grado++;
-    cerebro.vecinos.set(na, [...(cerebro.vecinos.get(na) ?? []), nb]);
-    cerebro.vecinos.set(nb, [...(cerebro.vecinos.get(nb) ?? []), na]);
+  if (!cerebro.vista) {
+    pie.textContent = "Este navegador no puede dibujar el cerebro en 3D (WebGL está apagado).";
+    return;
   }
-  // Force layout constrained to the silhouette.
-  const n = cerebro.nodos;
-  for (let paso = 0; paso < 220; paso++) {
-    const t = 1 - paso / 220;
-    const fx = new Float64Array(n.length);
-    const fy = new Float64Array(n.length);
-    for (let i = 0; i < n.length; i++) {
-      for (let j = i + 1; j < n.length; j++) {
-        const dx = n[i]!.x - n[j]!.x;
-        const dy = n[i]!.y - n[j]!.y;
-        const d2 = Math.max(dx * dx + dy * dy, 0.5);
-        if (d2 > 900) continue;
-        const f = 2.4 / d2;
-        fx[i]! += dx * f;
-        fy[i]! += dy * f;
-        fx[j]! -= dx * f;
-        fy[j]! -= dy * f;
-      }
-    }
-    const indice = new Map(n.map((x, i) => [x, i]));
-    for (const [a, b] of cerebro.enlaces) {
-      const ia = indice.get(a)!;
-      const ib = indice.get(b)!;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const f = ((d - 9) / d) * 0.012;
-      fx[ia]! += dx * f;
-      fy[ia]! += dy * f;
-      fx[ib]! -= dx * f;
-      fy[ib]! -= dy * f;
-    }
-    n.forEach((nodo, i) => {
-      const nx = nodo.x + Math.max(-2, Math.min(2, fx[i]!)) * t;
-      const ny = nodo.y + Math.max(-2, Math.min(2, fy[i]!)) * t;
-      if (dentro(nx, ny)) {
-        nodo.x = nx;
-        nodo.y = ny;
-      }
-    });
-  }
-  // Fine mesh that gives the brain its texture, plus filaments reaching outward.
-  const mota = (x: number, y: number, r = 0.5 + azar() * 0.9): Polvo => ({ x, y, fase: azar() * Math.PI * 2, r });
-  const borde: Polvo[] = [];
-  for (let i = 0; i < SILUETA.length; i++) {
-    const [x0, y0] = SILUETA[i]!;
-    const [x1, y1] = SILUETA[(i + 1) % SILUETA.length]!;
-    const pasos = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2.2));
-    for (let k = 0; k < pasos; k++) {
-      const t = k / pasos;
-      const x = x0 + (x1 - x0) * t + (azar() - 0.5) * 1.2;
-      const y = y0 + (y1 - y0) * t + (azar() - 0.5) * 1.2;
-      borde.push(mota(x, y, 0.6 + azar() * 1.1));
-    }
-  }
-  const pliegues = SURCOS.flatMap((c) =>
-    Array.from({ length: 14 }, (_, k) => {
-      const [x, y] = enCurva(c, (k + azar() * 0.6) / 14);
-      return mota(x + (azar() - 0.5) * 1.4, y + (azar() - 0.5) * 1.4);
-    }),
-  );
-  const interior = Array.from({ length: 300 }, () => {
-    const [x, y] = puntoDentro();
-    return mota(x, y);
-  });
-  cerebro.polvo = [...borde, ...pliegues, ...interior];
-  cerebro.estrellas = Array.from({ length: 90 }, () => mota(-40 + azar() * 180, -20 + azar() * 120, 0.3 + azar() * 0.8)).filter(
-    (p) => !dentro(p.x, p.y),
-  );
-  const cerca = <T extends { x: number; y: number }>(p: { x: number; y: number }, lista: T[], k: number) =>
-    lista
-      .filter((q) => q !== p)
-      .map((q) => [q, (q.x - p.x) ** 2 + (q.y - p.y) ** 2] as const)
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, k)
-      .map(([q]) => q);
-  cerebro.malla = cerebro.polvo.flatMap((p) => cerca(p, cerebro.polvo, 2).map((q) => [p, q] as [Polvo, Polvo]));
-  cerebro.puentes = cerebro.nodos.flatMap((nodo) => cerca(nodo, cerebro.polvo, 2).map((q) => [nodo, q] as [Nodo, Polvo]));
-  cerebro.filamentos = Array.from({ length: 22 }, () => {
-    const [x0, y0] = SILUETA[Math.floor(azar() * SILUETA.length)]!;
-    const ang = Math.atan2(y0 - 38, x0 - 50) + (azar() - 0.5) * 0.9;
-    const largo = 18 + azar() * 40;
-    const x1 = x0 + Math.cos(ang) * largo;
-    const y1 = y0 + Math.sin(ang) * largo;
-    return { x0, y0, cx: (x0 + x1) / 2 + (azar() - 0.5) * 16, cy: (y0 + y1) / 2 + (azar() - 0.5) * 16, x1, y1, fase: azar() * 6 };
-  });
-  cerebro.sprite = crearSprite();
-  $("cerebro-pie").textContent = `${cerebro.nodos.length} notas y ${cerebro.enlaces.length} conexiones. Cada punto brillante es una nota.`;
-  ajustarCerebro();
-  requestAnimationFrame(dibujarCerebro);
+  const datos = await api<{ nodos: NotaGrafo[]; enlaces: [string, string][] }>("/api/grafo");
+  cerebro.vista.cargar(datos.nodos, datos.enlaces, estado.vaults.map((v) => v.nombre), colorVault);
+  const proyectos = datos.nodos.filter((n) => n.proyecto).length;
+  const n = (x: number) => x.toLocaleString("es-MX");
+  pie.textContent = `${n(datos.nodos.length)} notas · ${n(datos.enlaces.length)} conexiones${proyectos ? ` · ${proyectos} proyectos` : ""}\nArrastra para girar · rueda o pellizco para acercar`;
 };
 
-const ajustarCerebro = () => {
-  const c = cerebro.canvas;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  const w = c.clientWidth;
-  const h = c.clientHeight;
-  c.width = Math.round(w * dpr);
-  c.height = Math.round(h * dpr);
-  const margen = Math.min(w, h) * 0.08;
-  cerebro.escala = Math.min((w - margen * 2) / 92, (h - margen * 2) / 78);
-  cerebro.ox = w / 2 - 50 * cerebro.escala;
-  cerebro.oy = h / 2 - 42 * cerebro.escala;
-};
-
-const aPantalla = (x: number, y: number) => ({ x: cerebro.ox + x * cerebro.escala, y: cerebro.oy + y * cerebro.escala });
-const mezcla = (x: number, a: number) => {
-  // Blue at the front, violet at the back, like the reference image.
-  const t = Math.max(0, Math.min(1, (x - 10) / 80));
-  return `rgba(${Math.round(111 + (169 - 111) * t)},${Math.round(155 + (139 - 155) * t)},255,${a})`;
-};
-
-const dibujarCerebro = (t: number) => {
-  const c = cerebro.canvas;
-  if (!c.isConnected) return;
-  const ctx = c.getContext("2d")!;
-  const dpr = c.width / Math.max(1, c.clientWidth);
-  const dt = cerebro.ultimo ? Math.min(0.1, (t - cerebro.ultimo) / 1000) : 0;
-  cerebro.ultimo = t;
-  const tiempo = cerebro.quieto ? 0 : t / 1000;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, c.width, c.height);
-  const s = cerebro.escala;
-
-  // Faint stars around it.
-  for (const p of cerebro.estrellas) {
-    const a = aPantalla(p.x, p.y);
-    if (a.x < 0 || a.y < 0 || a.x > c.clientWidth || a.y > c.clientHeight) continue;
-    ctx.fillStyle = mezcla(p.x, 0.18 + 0.18 * Math.sin(tiempo * 0.9 + p.fase));
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // Outline and folds, very soft.
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  SILUETA.forEach(([x, y], i) => {
-    const p = aPantalla(x, y);
-    if (i) ctx.lineTo(p.x, p.y);
-    else ctx.moveTo(p.x, p.y);
-  });
-  ctx.closePath();
-  const contorno = ctx.createLinearGradient(aPantalla(6, 0).x, 0, aPantalla(94, 0).x, 0);
-  contorno.addColorStop(0, mezcla(10, 0.32));
-  contorno.addColorStop(1, mezcla(90, 0.32));
-  ctx.strokeStyle = contorno;
-  ctx.stroke();
-  ctx.fillStyle = "rgba(70,90,220,0.05)";
-  ctx.fill();
-  ctx.lineWidth = 0.9;
-  for (const cv of SURCOS) {
-    const a = aPantalla(cv[0]!, cv[1]!);
-    const k = aPantalla(cv[2]!, cv[3]!);
-    const b = aPantalla(cv[4]!, cv[5]!);
-    ctx.strokeStyle = mezcla(cv[2]!, 0.2);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(k.x, k.y, b.x, b.y);
-    ctx.stroke();
-  }
-
-  // Filaments reaching out of the brain.
-  ctx.lineWidth = 0.8;
-  for (const f of cerebro.filamentos) {
-    const a = aPantalla(f.x0, f.y0);
-    const b = aPantalla(f.x1, f.y1);
-    const k = aPantalla(f.cx, f.cy);
-    const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-    g.addColorStop(0, mezcla(f.x0, 0.22 + 0.08 * Math.sin(tiempo + f.fase)));
-    g.addColorStop(1, mezcla(f.x1, 0));
-    ctx.strokeStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(k.x, k.y, b.x, b.y);
-    ctx.stroke();
-  }
-
-  ctx.globalCompositeOperation = "lighter";
-  // Mesh.
-  ctx.lineWidth = 0.6;
-  for (const [p, q] of cerebro.malla) {
-    const a = aPantalla(p.x, p.y);
-    const b = aPantalla(q.x, q.y);
-    ctx.strokeStyle = mezcla((p.x + q.x) / 2, 0.16);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
-  for (const [nodo, q] of cerebro.puentes) {
-    const a = aPantalla(nodo.x, nodo.y);
-    const b = aPantalla(q.x, q.y);
-    ctx.strokeStyle = mezcla(nodo.x, 0.14 + nodo.brillo * 0.4);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
-  for (const p of cerebro.polvo) {
-    const a = aPantalla(p.x, p.y);
-    ctx.fillStyle = mezcla(p.x, 0.35 + 0.3 * Math.sin(tiempo * 1.3 + p.fase));
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, p.r * Math.max(0.8, s / 5.5), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // Real links between notes.
-  ctx.lineWidth = 0.9;
-  for (const [x, y] of cerebro.enlaces) {
-    const a = aPantalla(x.x, x.y);
-    const b = aPantalla(y.x, y.y);
-    const activo = Math.max(x.brillo, y.brillo);
-    ctx.strokeStyle = activo > 0.05 ? `rgba(235,240,255,${0.15 + activo * 0.6})` : mezcla((x.x + y.x) / 2, 0.22);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
-  // Notes, with a glow that flares when the assistant reads them.
-  for (const n of cerebro.nodos) {
-    const a = aPantalla(n.x, n.y);
-    const r = (1.3 + Math.sqrt(n.grado) * 0.55) * Math.max(0.9, s / 5);
-    const pulso = 0.75 + 0.25 * Math.sin(tiempo * 1.6 + n.fase);
-    const halo = r * (4 + n.brillo * 6) * pulso;
-    ctx.globalAlpha = 0.35 + n.brillo * 0.65;
-    ctx.drawImage(cerebro.sprite!, a.x - halo, a.y - halo, halo * 2, halo * 2);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = n.brillo > 0.4 ? "#ffffff" : colorVault(n.vault);
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, r, 0, Math.PI * 2);
-    ctx.fill();
-    n.brillo = n.brillo < 0.02 ? 0 : n.brillo * Math.pow(0.78, dt);
-  }
-  ctx.globalCompositeOperation = "source-over";
-
-  // Labels: hovered and lit notes, without overlapping each other.
-  const etiquetas = [...(cerebro.hover ? [cerebro.hover] : []), ...cerebro.nodos.filter((n) => n.brillo > 0.5).sort((a, b) => b.brillo - a.brillo)];
-  const ocupadas: { x: number; y: number; w: number; h: number }[] = [];
-  ctx.font = "500 12px Inter, system-ui, sans-serif";
-  ctx.textBaseline = "middle";
-  const vistas = new Set<Nodo>();
-  for (const n of etiquetas) {
-    if (vistas.has(n) || vistas.size >= 7) continue;
-    const a = aPantalla(n.x, n.y);
-    const texto = n.titulo.length > 32 ? `${n.titulo.slice(0, 31)}…` : n.titulo;
-    const w = ctx.measureText(texto).width + 16;
-    let x = a.x + 10;
-    if (x + w > c.clientWidth - 6) x = a.x - 10 - w;
-    const caja = { x, y: a.y - 12, w, h: 24 };
-    if (ocupadas.some((o) => caja.x < o.x + o.w && caja.x + caja.w > o.x && caja.y < o.y + o.h && caja.y + caja.h > o.y)) continue;
-    ocupadas.push(caja);
-    vistas.add(n);
-    ctx.fillStyle = "rgba(8,13,31,0.88)";
-    ctx.strokeStyle = "rgba(111,155,255,0.35)";
-    ctx.beginPath();
-    ctx.roundRect(caja.x, caja.y, caja.w, caja.h, 7);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#e7eaf8";
-    ctx.fillText(texto, caja.x + 8, a.y);
-  }
-  requestAnimationFrame(dibujarCerebro);
-};
-
-const encender = (ids: string[]) => {
-  for (const id of ids) {
-    const n = cerebro.porId.get(id);
-    if (!n) continue;
-    n.brillo = 1;
-    for (const v of cerebro.vecinos.get(n) ?? []) v.brillo = Math.max(v.brillo, 0.35);
-  }
-};
-
-const nodoEn = (x: number, y: number): Nodo | null => {
-  let mejor: Nodo | null = null;
-  let distancia = 16 * 16;
-  for (const n of cerebro.nodos) {
-    const p = aPantalla(n.x, n.y);
-    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
-    if (d < distancia) {
-      distancia = d;
-      mejor = n;
-    }
-  }
-  return mejor;
-};
+const encender = (ids: string[]) => cerebro.vista?.encender(ids);
 
 // ---------- toasts ----------
 const avisar = (texto: string, deshacer?: () => void) => {
@@ -582,21 +202,32 @@ const avisar = (texto: string, deshacer?: () => void) => {
     t.remove();
     deshacer?.();
   });
+  const cerrar = () => {
+    t.classList.add("saliendo");
+    setTimeout(() => t.remove(), cerebro.quieto ? 0 : 220);
+  };
+  deslizable(t, cerrar);
   document.body.append(t);
-  setTimeout(() => t.remove(), 5000);
+  setTimeout(cerrar, 5000);
 };
 
 // ---------- data ----------
 let tareas: Tarea[] = [];
 let proyectos: Proyecto[] = [];
 
+// Counts up the first time a badge gets a number; later refreshes just set it.
+const fijarCuenta = (el: HTMLElement, n: number) => {
+  if (!n) el.textContent = "";
+  else if (el.textContent) el.textContent = String(n);
+  else contar(el, n, cerebro.quieto);
+};
 const cargarResumen = async () => {
   const r = await api<{ hoy: number; agenda: number; tareas: number }>("/api/resumen");
   const hoy = $("cuenta-hoy");
-  hoy.textContent = r.hoy ? String(r.hoy) : "";
+  fijarCuenta(hoy, r.hoy);
   hoy.classList.toggle("urgente", r.hoy > 0);
-  $("cuenta-agenda").textContent = r.agenda ? String(r.agenda) : "";
-  $("cuenta-tareas").textContent = r.tareas ? String(r.tareas) : "";
+  fijarCuenta($("cuenta-agenda"), r.agenda);
+  fijarCuenta($("cuenta-tareas"), r.tareas);
 };
 const cargarTareas = async (estadoTareas: "abiertas" | "hechas" = "abiertas") => {
   const r = await api<{ tareas: Tarea[] }>(`/api/tareas?estado=${estadoTareas}`);
@@ -605,7 +236,7 @@ const cargarTareas = async (estadoTareas: "abiertas" | "hechas" = "abiertas") =>
 };
 const cargarProyectos = async () => {
   proyectos = (await api<{ proyectos: Proyecto[] }>("/api/proyectos")).proyectos;
-  $("cuenta-proyectos").textContent = proyectos.length ? String(proyectos.length) : "";
+  fijarCuenta($("cuenta-proyectos"), proyectos.length);
   return proyectos;
 };
 
@@ -726,6 +357,8 @@ const cerrarNota = () => {
 
 // ---------- views ----------
 let vista: Vista = "inicio";
+let moverLuz = () => {};
+let temporizadorEntrada = 0;
 const VISTAS: Vista[] = ["inicio", "busqueda", "hoy", "agenda", "proyectos", "tareas"];
 
 const irA = (v: Vista) => {
@@ -739,8 +372,14 @@ const mostrar = (v: Vista) => {
   document.querySelectorAll<HTMLAnchorElement>(".menu a").forEach((a) =>
     a.dataset["vista"] === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
   );
+  moverLuz();
   $("app").classList.remove("menu-abierto");
   $("contenido").scrollTop = 0;
+  // Animated List: rows painted in the first moments of a view slide in; later refreshes do not.
+  const seccion = document.querySelector<HTMLElement>(`.vista[data-vista="${v}"]`)!;
+  seccion.classList.add("entrando");
+  clearTimeout(temporizadorEntrada);
+  temporizadorEntrada = window.setTimeout(() => seccion.classList.remove("entrando"), 900);
   void refrescarVista();
 };
 
@@ -869,7 +508,7 @@ const pintarProyectos = async () => {
         .map((p) => {
           const principal = /principal|alta|high|urgente/i.test(p.prioridad ?? "");
           const prioridad = p.prioridad ? p.prioridad.replace(/_/g, " ") : null;
-          return `<button type="button" class="proyecto" data-ref="${escapar(p.ruta)}" data-vault="${escapar(p.vault)}">
+          return `<button type="button" class="proyecto" data-holo data-ref="${escapar(p.ruta)}" data-vault="${escapar(p.vault)}">
             <div class="proyecto-cabeza"><i style="background:${colorVault(p.vault)}"></i><h3>${escapar(p.titulo)}</h3>
             ${prioridad ? `<span class="etiqueta${principal ? " destacada" : ""}">${escapar(prioridad.length > 22 ? `${prioridad.slice(0, 21)}…` : prioridad)}</span>` : ""}</div>
             ${p.siguiente ? `<p>${escapar(p.siguiente)}</p>` : `<p>Sin siguiente paso anotado.</p>`}
@@ -927,7 +566,11 @@ let modo: Modo = "preguntar";
 let web = false;
 let ocupado = false;
 
-const setEstado = (t: string) => ($("estado").textContent = t);
+const setEstado = (t: string) => {
+  const el = $("estado");
+  el.textContent = t;
+  el.classList.toggle("brillo", t.endsWith("…"));
+};
 
 const fijarModo = (m: Modo) => {
   modo = m;
@@ -970,6 +613,7 @@ const fijarModo = (m: Modo) => {
 const actualizarEnviar = () => {
   const vacio = !$<HTMLTextAreaElement>("entrada").value.trim();
   $<HTMLButtonElement>("enviar").disabled = vacio || ocupado || (modo === "preguntar" && !estado.asistente);
+  $("entrada-form").classList.toggle("pensando", ocupado);
 };
 
 const ajustarEntrada = () => {
@@ -1220,12 +864,14 @@ const dictar = () => {
   rec.onend = () => {
     escuchando = null;
     $("microfono").classList.remove("escuchando");
+    $("voz-pastilla").hidden = true;
     if (($("estado").textContent ?? "") === "Escuchando…") setEstado("");
     if (final.trim()) enviar();
   };
   escuchando = rec;
   $("microfono").classList.add("escuchando");
-  setEstado("Escuchando…");
+  $("voz-pastilla").hidden = false;
+  setEstado("");
   rec.start();
 };
 
@@ -1257,10 +903,14 @@ const saludo = () => {
 
 const iniciar = async () => {
   estado = await api<Estado>("/api/estado");
-  $("saludo").textContent = saludo();
+  descifrar($("saludo"), saludo(), cerebro.quieto);
   $("vaults").innerHTML = estado.vaults
-    .map((v) => `<span><i style="background:${colorVault(v.nombre)};color:${colorVault(v.nombre)}"></i>${escapar(v.nombre)}<b>${v.notas}</b></span>`)
+    .map((v) => `<span><i style="background:${colorVault(v.nombre)};color:${colorVault(v.nombre)}"></i>${escapar(v.nombre)}<b></b></span>`)
     .join("");
+  $("vaults").querySelectorAll("b").forEach((b, i) => contar(b, estado.vaults[i]!.notas, cerebro.quieto));
+  activarFoco(document);
+  activarHolo(document);
+  moverLuz = indicadorMenu(document.querySelector<HTMLElement>(".menu")!);
   $("modelo").textContent = estado.asistente ? `Asistente: ${estado.modelo}` : "Asistente apagado: falta la llave de la API";
 
   // Sidebar.
@@ -1268,8 +918,8 @@ const iniciar = async () => {
   if (leer("cerebro_plegado") === "1") app.classList.add("plegado");
   $("plegar").addEventListener("click", () => {
     app.classList.toggle("plegado");
+    moverLuz();
     guardar("cerebro_plegado", app.classList.contains("plegado") ? "1" : "0");
-    requestAnimationFrame(ajustarCerebro);
   });
   $("abrir-menu").addEventListener("click", () => app.classList.add("menu-abierto"));
   $("velo").addEventListener("click", () => app.classList.remove("menu-abierto"));
@@ -1283,19 +933,6 @@ const iniciar = async () => {
   });
 
   // Brain.
-  cerebro.canvas = $<HTMLCanvasElement>("cerebro");
-  new ResizeObserver(() => ajustarCerebro()).observe(cerebro.canvas);
-  cerebro.canvas.addEventListener("pointermove", (e) => {
-    const r = cerebro.canvas.getBoundingClientRect();
-    cerebro.hover = nodoEn(e.clientX - r.left, e.clientY - r.top);
-    cerebro.canvas.style.cursor = cerebro.hover ? "pointer" : "default";
-  });
-  cerebro.canvas.addEventListener("pointerleave", () => (cerebro.hover = null));
-  cerebro.canvas.addEventListener("click", (e) => {
-    const r = cerebro.canvas.getBoundingClientRect();
-    const n = nodoEn(e.clientX - r.left, e.clientY - r.top);
-    if (n) void abrirNota(n.ruta, n.vault);
-  });
   void iniciarCerebro().catch((e: Error) => ($("cerebro-pie").textContent = e.message));
 
   // Composer.
@@ -1315,6 +952,7 @@ const iniciar = async () => {
     enviar();
   });
   $("microfono").addEventListener("click", dictar);
+  $("voz-detener").addEventListener("click", () => escuchando?.stop());
   document.querySelectorAll<HTMLButtonElement>("#chips button").forEach((b) =>
     b.addEventListener("click", async () => {
       const accion = b.dataset["accion"];
@@ -1374,6 +1012,12 @@ const iniciar = async () => {
   document.addEventListener("change", (e) => {
     const check = e.target as HTMLInputElement;
     if (!check.classList.contains("check") || check.closest("#nota-prosa")) return;
+    // Spring Check: a bounce and a spark when a task gets ticked.
+    if (check.checked && !cerebro.quieto) {
+      check.classList.remove("rebote");
+      void check.offsetWidth;
+      check.classList.add("rebote");
+    }
     const li = check.closest<HTMLElement>(".tarea");
     const t = li ? indiceTareas.get(li.dataset["id"] ?? "") : undefined;
     if (!t) return;

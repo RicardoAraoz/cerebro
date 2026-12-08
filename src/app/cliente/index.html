@@ -64,9 +64,11 @@
     <main class="contenido" id="contenido">
       <!-- Inicio -->
       <section class="vista" data-vista="inicio">
-        <div class="portada">
+        <div class="portada" data-foco>
           <div class="cerebro" id="cerebro-caja">
-            <canvas id="cerebro" aria-label="Mapa de tus notas en forma de cerebro. Cada punto brillante es una nota."></canvas>
+            <div class="holo-rejilla" aria-hidden="true"></div>
+            <div class="holo-aro" aria-hidden="true"><i></i><i></i><i></i></div>
+            <canvas id="cerebro" aria-label="Tus notas en un cerebro 3D que puedes girar y acercar. Cada punto brillante es una nota; los grandes son proyectos."></canvas>
             <p class="cerebro-pie" id="cerebro-pie"></p>
           </div>
           <div class="asistente">
@@ -82,6 +84,11 @@
                 <svg viewBox="0 0 24 24"><use href="#i-flecha"/></svg>
               </button>
             </form>
+            <div class="voz-pastilla" id="voz-pastilla" hidden>
+              <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span>Escuchando</span>
+              <button type="button" id="voz-detener">Detener</button>
+            </div>
             <div class="modo-activo" id="modo-activo" hidden></div>
             <div class="chips" id="chips">
               <button type="button" data-accion="resumir"><svg viewBox="0 0 24 24"><use href="#i-nota"/></svg>Resumir nota</button>
@@ -97,15 +104,15 @@
         <section class="conversacion" id="conversacion" aria-live="polite" hidden></section>
 
         <div class="tablero">
-          <section class="tarjeta">
+          <section class="tarjeta" data-foco>
             <header><h2>Para hoy</h2><a href="#hoy">Ver todo</a></header>
             <ul class="lista-tareas" id="inicio-hoy"></ul>
           </section>
-          <section class="tarjeta">
+          <section class="tarjeta" data-foco>
             <header><h2>Proyectos principales</h2><a href="#proyectos">Ver todos</a></header>
             <ul class="lista-proyectos" id="inicio-proyectos"></ul>
           </section>
-          <section class="tarjeta">
+          <section class="tarjeta" data-foco>
             <header><h2>Recientes</h2><a href="#busqueda">Buscar</a></header>
             <ul class="lista-notas" id="inicio-recientes"></ul>
           </section>

@@ -131,6 +131,9 @@ try {
     const html = await (await get("/")).text();
     assert.match(html, /<title>Cerebro<\/title>/);
     assert.doesNotMatch(html, /\/\*JS\*\//);
+    assert.match(html, /React Bits/, "aviso de licencia de React Bits");
+    assert.match(html, /David Haz/, "aviso de copyright de React Bits");
+    assert.ok(html.length <= 215_000, `la app pesa ${html.length} bytes; el límite es 215 000`);
     assert.equal(readFileSync(path.join(config, "enlace.txt"), "utf8").trim(), `${base}/entrar?clave=${key}`);
   });
 
@@ -142,6 +145,11 @@ try {
     const grafo = await (await get("/api/grafo")).json();
     assert.ok(grafo.nodos.length >= 7);
     assert.ok(grafo.enlaces.some(([a, b]) => a.endsWith("Tienda en línea.md") && b.endsWith("Laura.md")));
+    // The brain draws projects as its big dots: the same ones the Projects view lists.
+    const enGrafo = grafo.nodos.filter((n) => n.proyecto).map((n) => n.id).sort();
+    const proyectos = (await (await get("/api/proyectos")).json()).proyectos.map((p) => p.id).sort();
+    assert.ok(enGrafo.length > 0);
+    assert.deepEqual(enGrafo, proyectos);
     const busqueda = await (await get("/api/buscar?q=conciliacion")).json();
     assert.equal(busqueda.resultados[0].titulo, "Conciliación automática");
     const recientes = await (await get("/api/recientes")).json();

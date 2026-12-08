@@ -171,10 +171,13 @@ export const startApp = async (brain: Brain, options: AppOptions) => {
       await brain.refresh();
       const nodes = [];
       const edges: [string, string][] = [];
+      // The same projects as the Projects view, so the big dots of the brain match it.
+      const projects = new Map(listProjects(brain).map((p) => [p.id, p.title]));
       for (const v of brain.vaults.values()) {
         for (const n of v.notes.values()) {
           const out = v.outgoing(n).resolved;
-          nodes.push({ ...noteSummary(n), carpeta: path.posix.dirname(n.path) });
+          const proyecto = projects.get(`${v.name}:${n.path}`);
+          nodes.push({ ...noteSummary(n), carpeta: path.posix.dirname(n.path), ...(proyecto ? { proyecto } : {}) });
           for (const target of out) edges.push([`${v.name}:${n.path}`, `${v.name}:${target.path}`]);
         }
       }

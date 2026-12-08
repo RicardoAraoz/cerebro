@@ -55,7 +55,7 @@ Además del servidor MCP, cerebro trae una app web para usar tu segundo cerebro 
 - **Hoy, Agenda y Tareas**: lo vencido y lo de hoy, los próximos 7 días y todos tus pendientes, agrupados por nota. Las marcas como hechas con un toque, también desde dentro de la nota, y puedes deshacer.
 - **Proyectos**: tarjetas con prioridad, estado, siguiente paso y pendientes abiertos.
 - **Buscar** en todos tus vaults con ⌘K, filtrando por vault.
-- **Ver tu cerebro**: cada punto brillante es una nota y se enciende cuando el asistente la consulta.
+- **Ver tu cerebro** en 3D: arrástralo para girarlo, usa la rueda o un pellizco para acercarte y ábrelo en pantalla completa. Cada punto brillante es una nota que puedes tocar para abrirla; los puntos grandes con anillo son tus proyectos, cada uno con sus notas alrededor, y cada vault tiene su propia zona. Una nota se enciende cuando el asistente la consulta.
 - **Escuchar** las respuestas en voz alta, si activas el botón de la bocina.
 
 ### Instalarla en tu Mac
@@ -192,5 +192,7 @@ El código está en `src/` (la app, en `src/app/`; su interfaz, en `src/app/clie
 - `vault.ts` indexa el vault, resuelve enlaces como Obsidian y escribe de forma segura.
 - `tools.ts` define las herramientas MCP.
 - `index.ts` es la línea de comandos.
+
+La forma del cerebro (`src/app/cliente/forma-cerebro.ts`) es una nube de puntos modelada con Blender por `scripts/forma-cerebro.py`. El archivo está versionado, así que compilar no necesita Blender; corre el script solo para cambiar la forma.
 
 El índice vive en memoria y se actualiza solo: en cada consulta revisa qué archivos cambiaron y vuelve a leer únicamente esos, así que lo que edites en Obsidian aparece de inmediato. Con 5,000 notas arranca en un segundo y medio y responde en milisegundos.

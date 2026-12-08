@@ -58,7 +58,7 @@ Besides the MCP server, Cerebro includes a web app to use your second brain from
 - **Today, Agenda and Tasks**: what is overdue and due today, the next 7 days and every open task, grouped by note. Mark them done with one tap, also from inside the note, and undo.
 - **Projects**: cards with priority, status, next step and open tasks.
 - **Search** across all your vaults with ⌘K, filtered by vault.
-- **See your brain**: every bright dot is a note, and it lights up when the assistant reads it.
+- **See your brain** in 3D: drag to turn it, scroll or pinch to zoom, and open it full screen. Every bright dot is a note you can tap to open; the big ringed dots are your projects, each with its notes around it, and each vault has its own region. A note lights up when the assistant reads it.
 - **Listen** to answers out loud with the speaker button.
 
 ### Install it on your Mac
@@ -195,6 +195,8 @@ The code lives in `src/` (the app in `src/app/`, its interface in `src/app/clien
 - `vault.ts` indexes the vault, resolves links the way Obsidian does and writes safely.
 - `tools.ts` defines the MCP tools.
 - `index.ts` is the command line.
+
+The brain's shape (`src/app/cliente/forma-cerebro.ts`) is a point cloud modelled with Blender by `scripts/forma-cerebro.py`. The file is committed, so building does not need Blender; run the script only to change the shape.
 
 The index lives in memory and updates itself: on each request it checks which files changed and re-reads only those, so edits made in Obsidian show up immediately. With 5,000 notes it starts in about a second and a half and answers in milliseconds.
 

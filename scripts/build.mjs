@@ -1,5 +1,5 @@
 // Builds the browser app into one HTML string, then bundles the server into dist/cerebro.mjs.
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,8 @@ const js = await build({
   legalComments: "none",
 });
 const script = js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-const css = await readFile(path.join(cliente, "estilos.css"), "utf8");
+// Minified; /*! comments (license notices) are kept.
+const css = (await transform(await readFile(path.join(cliente, "estilos.css"), "utf8"), { loader: "css", minify: true, legalComments: "inline" })).code;
 const html = (await readFile(path.join(cliente, "index.html"), "utf8"))
   .replace("/*CSS*/", () => css)
   .replace("/*JS*/", () => script);
