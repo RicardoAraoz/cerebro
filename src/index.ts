@@ -7,7 +7,7 @@ import { startApp } from "./app/servidor.js";
 import { createServer } from "./tools.js";
 import { Brain } from "./vault.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 
 const HELP = `cerebro ${VERSION} — servidor MCP para tus vaults de Obsidian
 
