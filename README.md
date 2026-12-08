@@ -8,7 +8,7 @@ An MCP server that connects your Obsidian vaults to Claude or Codex. Your assist
 
 It is the first piece of a "second brain": **memory**. The next pieces (search by meaning, voice and proactive reminders) build on top of it.
 
-![Cerebro web app home screen: a constellation of notes, quick capture, today's tasks, projects and recent notes](docs/app.png)
+![Cerebro web app home screen: a 3D brain of your notes with projects as the big dots, quick capture, today's tasks, projects and recent notes](docs/app.png)
 
 > By default the tool names and the assistant's instructions are in Spanish. Add `--idioma en` to the server command to get English names, descriptions and arguments (`search_notes`, `read_note`, …); tool results and the web app stay in Spanish. Notes can be in any language.
 

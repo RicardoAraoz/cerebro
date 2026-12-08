@@ -6,7 +6,7 @@ Servidor MCP que conecta tus vaults de Obsidian a Claude o Codex. Con él, tu as
 
 Es la primera pieza del segundo cerebro: la **memoria**. Las siguientes (búsqueda por significado, voz y proactividad) se construyen encima de esta.
 
-![Inicio de la app web de Cerebro: constelación de notas, captura rápida, pendientes de hoy, proyectos y notas recientes](docs/app.png)
+![Inicio de la app web de Cerebro: cerebro 3D de tus notas con los proyectos como puntos grandes, captura rápida, pendientes de hoy, proyectos y notas recientes](docs/app.png)
 
 ## Qué puede hacer tu asistente
 
